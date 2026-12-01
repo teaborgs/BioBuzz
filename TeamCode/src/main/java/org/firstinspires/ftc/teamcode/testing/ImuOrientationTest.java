@@ -1,32 +1,33 @@
+
 package org.firstinspires.ftc.teamcode.testing;
 
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
-import org.firstinspires.ftc.teamcode.RobotHardware;
+import org.firstinspires.ftc.teamcode.PinpointDrive;
 
 @TeleOp(name = "IMU Orientation Test", group = "Testing")
 public class ImuOrientationTest extends OpMode {
 
-	RobotHardware robot;
+	private PinpointDrive drive;
 
 	@Override
 	public void init() {
-		robot = new RobotHardware(hardwareMap);
-		robot.drivetrain.lazyImu.get().resetYaw();
+		drive = new PinpointDrive(hardwareMap, new com.acmerobotics.roadrunner.Pose2d(0, 0, 0));
+		drive.localizer.driver.resetPosAndIMU();
 	}
 
 	@Override
 	public void loop() {
-		YawPitchRollAngles angles =
-				robot.drivetrain.lazyImu.get().getRobotYawPitchRollAngles();
+		drive.localizer.driver.update();
 
-		telemetry.addData("Yaw (deg)", angles.getYaw(AngleUnit.DEGREES));
-		telemetry.addData("Pitch (deg)", angles.getPitch(AngleUnit.DEGREES));
-		telemetry.addData("Roll (deg)", angles.getRoll(AngleUnit.DEGREES));
+		double heading = drive.localizer.driver.getHeading(
+				org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit.RADIANS
+		);
 
+		telemetry.addData("Yaw (deg)", Math.toDegrees(heading));
+		telemetry.addData("Device Status", drive.localizer.driver.getDeviceStatus());
 		telemetry.update();
 	}
 }

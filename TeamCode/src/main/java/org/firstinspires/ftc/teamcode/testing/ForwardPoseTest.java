@@ -26,7 +26,7 @@ public class ForwardPoseTest extends LinearOpMode {
 			);
 
 			drive.updatePoseEstimate();
-			Pose2d p = drive.pose;
+			Pose2d p = drive.localizer.getPose();
 
 			telemetry.addData("X (in)", "%.2f", p.position.x);
 			telemetry.addData("Y (in)", "%.2f", p.position.y);

@@ -43,12 +43,12 @@ public final class TuningOpModes {
         if (DRIVE_CLASS.equals(PinpointDrive.class)) {
             dvf = hardwareMap -> {
                 PinpointDrive pd = new PinpointDrive(hardwareMap, new Pose2d(0, 0, 0));
+                MecanumDrive md = pd.drive;
 
-                List<Encoder> leftEncs = new ArrayList<>(), rightEncs = new ArrayList<>();
-                List<Encoder> parEncs = new ArrayList<>(), perpEncs = new ArrayList<>();
-                // Pinpoint “fake” encoders for the dashboard
-                parEncs.add(new PinpointEncoder(pd.pinpoint, false, pd.leftBack));
-                perpEncs.add(new PinpointEncoder(pd.pinpoint, true, pd.leftBack));
+                List<Encoder> leftEncs = new ArrayList<>();
+                List<Encoder> rightEncs = new ArrayList<>();
+                List<Encoder> parEncs = new ArrayList<>();
+                List<Encoder> perpEncs = new ArrayList<>();
 
                 return new DriveView(
                         DriveType.MECANUM,
@@ -57,27 +57,23 @@ public final class TuningOpModes {
                         MecanumDrive.PARAMS.minProfileAccel,
                         MecanumDrive.PARAMS.maxProfileAccel,
                         hardwareMap.getAll(LynxModule.class),
-                        Arrays.asList(
-                                pd.leftFront,
-                                pd.leftBack
-                        ),
-                        Arrays.asList(
-                                pd.rightFront,
-                                pd.rightBack
-                        ),
+                        Arrays.asList(md.leftFront, md.leftBack),
+                        Arrays.asList(md.rightFront, md.rightBack),
                         leftEncs,
                         rightEncs,
                         parEncs,
                         perpEncs,
-                        pd.lazyImu,
-                        pd.voltageSensor,
+                        md.lazyImu,
+                        md.voltageSensor,
                         () -> new MotorFeedforward(
                                 MecanumDrive.PARAMS.kS,
                                 MecanumDrive.PARAMS.kV / MecanumDrive.PARAMS.inPerTick,
                                 MecanumDrive.PARAMS.kA / MecanumDrive.PARAMS.inPerTick)
                 );
             };
-        } else if (DRIVE_CLASS.equals(MecanumDrive.class)) {
+        }
+
+        else if (DRIVE_CLASS.equals(MecanumDrive.class)) {
             dvf = hardwareMap -> {
                 MecanumDrive md = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 

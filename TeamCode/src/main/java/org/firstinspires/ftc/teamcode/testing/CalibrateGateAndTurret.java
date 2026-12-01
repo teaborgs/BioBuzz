@@ -17,7 +17,7 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
 
-@TeleOp(name = "🧪Calibrate Gate + Turret🧪", group = "TeleOp")
+@TeleOp(name = "Calibrate Gate + Turret", group = "TeleOp")
 public final class CalibrateGateAndTurret extends BaseOpMode {
 
 	private InputSystem driveInput, armInput;
@@ -114,7 +114,7 @@ public final class CalibrateGateAndTurret extends BaseOpMode {
 
 		boolean saveBasket = driveInput.isPressed(KEY_SAVE_BASKET);
 		if (saveBasket && !prevSaveBasket) {
-			Pose2d p = robot.drivetrain.pose;
+			Pose2d p = robot.drivetrain.localizer.getPose();
 			basketX = p.position.x;
 			basketY = p.position.y;
 		}
@@ -173,7 +173,9 @@ public final class CalibrateGateAndTurret extends BaseOpMode {
 	}
 
 	private void setPoseInches(double xIn, double yIn, double headingDeg) {
-		robot.drivetrain.pose = new Pose2d(new Vector2d(xIn, yIn), Math.toRadians(headingDeg));
+		robot.drivetrain.localizer.setPose(
+				new Pose2d(new Vector2d(xIn, yIn), Math.toRadians(headingDeg))
+		);
 	}
 
 	private void resetTurretEncoder() {
@@ -232,7 +234,7 @@ public final class CalibrateGateAndTurret extends BaseOpMode {
 	protected void OnTelemetry(Telemetry telemetry) {
 		super.OnTelemetry(telemetry);
 
-		Pose2d p = robot.drivetrain.pose;
+		Pose2d p = robot.drivetrain.localizer.getPose();
 		telemetry.addLine("=== GATE CALIB ===");
 		telemetry.addData("ResetGate", "DPAD_LEFT  -> setPose(0,0,0)");
 		telemetry.addData("SaveBasket", "DPAD_RIGHT -> save current pose as basket");
